@@ -1,37 +1,33 @@
-import './App.css'
-import { useState } from 'react'
+import { useState } from 'react';
 
-function App() {
+export default function App() {
   const [url, setUrl] = useState('');
-  const [result, setResult] = useState('');
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUrl(e.target.value);
-  };
 
   const handleDownload = async () => {
-    if (!url) return;
-    setResult('Downloading...');
-    try {
-      const res = await fetch(`/api?url=${encodeURIComponent(url)}`);
-      const data = await res.json();
-      if (data.status === 'success') {
-        setResult('Download successful!');
-      } else {
-        setResult('Error: ' + data.output);
-      }
-    } catch (err) {
-      setResult('Error: ' + err);
-    }
+    // Send URL to backend
+    const response = await fetch('http://localhost:5000/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+
+    // Convert the response to a downloadable file (blob)
+    const blob = await response.blob();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'video.mp4'; // The name the user sees
+    link.click();
   };
 
   return (
-    <>
-      <input type="text" placeholder="Paste your link here" value={url} onChange={handleInputChange} />
-      <button onClick={handleDownload}>Download</button>
-      <div>{result}</div>
-    </>
+    <div style={{ textAlign: 'center', marginTop: '50px' }}>
+      <input 
+        type="text" 
+        placeholder="Enter YouTube Link" 
+        value={url} 
+        onChange={(e) => setUrl(e.target.value)} 
+      />
+      <button onClick={handleDownload}>Download Now</button>
+    </div>
   );
 }
-
-export default App
